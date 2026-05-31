@@ -1,0 +1,18 @@
+{
+  "name": "perovskite-ion-simulation",
+  "version": "1.0.0",
+  "description": "钙钛矿太阳能电池离子迁移模拟全栈应用",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5"
+  },
+  "keywords": ["perovskite", "solar", "ion-migration", "simulation"],
+  "author": "",
+  "license": "MIT"
+}

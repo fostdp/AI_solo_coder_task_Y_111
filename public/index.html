@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钙钛矿太阳能电池离子迁移模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+
+        .canvas-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        canvas {
+            display: block;
+            background: #0a0a1a;
+            border-radius: 8px;
+            width: 100%;
+            height: auto;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #00d4ff;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .control-item {
+            margin-bottom: 15px;
+        }
+
+        .control-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .control-item input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .value-display {
+            text-align: right;
+            font-size: 14px;
+            color: #00d4ff;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(255, 71, 87, 0.8);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 71, 87, 1);
+        }
+
+        .status-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .status-item .label {
+            color: #888;
+        }
+
+        .status-item .value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        .snapshot-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .snapshot-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .snapshot-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 1000px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 钙钛矿太阳能电池离子迁移模拟</h1>
+        
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="simulationCanvas" width="900" height="600"></canvas>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffd700;"></div>
+                        <span>Au 电极</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #87ceeb;"></div>
+                        <span>TiO₂ 层</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #8b4513;"></div>
+                        <span>钙钛矿层</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9370db;"></div>
+                        <span>Spiro-OMeTAD</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00d4ff;"></div>
+                        <span>碘离子 (I⁻)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffa500;"></div>
+                        <span>甲铵离子 (MA⁺)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff6b6b;"></div>
+                        <span>能带弯曲</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(255,100,100,0.3); border: 1px solid #ff6464;"></div>
+                        <span>空间电荷</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <h3>⚡ 偏压控制</h3>
+                    <div class="control-item">
+                        <label>外加电压 (V)</label>
+                        <input type="range" id="voltage" min="-1.5" max="1.5" step="0.01" value="0">
+                        <div class="value-display" id="voltageValue">0.00 V</div>
+                    </div>
+                    <div class="control-item">
+                        <label>扫描速率 (V/s)</label>
+                        <input type="range" id="scanRate" min="0.01" max="0.5" step="0.01" value="0.1">
+                        <div class="value-display" id="scanRateValue">0.10 V/s</div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>☀️ 光照条件</h3>
+                    <div class="control-item">
+                        <label>光照强度 (suns)</label>
+                        <input type="range" id="lightIntensity" min="0" max="1" step="0.01" value="1">
+                        <div class="value-display" id="lightIntensityValue">1.00 suns</div>
+                    </div>
+                    <div class="control-item">
+                        <label>温度 (K)</label>
+                        <input type="range" id="temperature" min="250" max="400" step="1" value="300">
+                        <div class="value-display" id="temperatureValue">300 K</div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>🎮 模拟控制</h3>
+                    <div class="btn-group">
+                        <button class="btn-primary" id="startBtn">开始</button>
+                        <button class="btn-secondary" id="pauseBtn">暂停</button>
+                        <button class="btn-secondary" id="resetBtn">重置</button>
+                    </div>
+                    <div class="btn-group" style="margin-top: 10px;">
+                        <button class="btn-secondary" id="snapshotBtn">保存快照</button>
+                        <button class="btn-danger" id="clearBtn">清空数据</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📊 实时状态</h3>
+                    <div class="status-panel">
+                        <div class="status-item">
+                            <span class="label">电流密度:</span>
+                            <span class="value" id="currentDensity">0.00 mA/cm²</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">离子迁移速率:</span>
+                            <span class="value" id="ionVelocity">0.00 nm/s</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">界面电荷:</span>
+                            <span class="value" id="interfaceCharge">0.00 C/m²</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">模拟时间:</span>
+                            <span class="value" id="simTime">0.00 s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📸 历史快照</h3>
+                    <div class="snapshot-list" id="snapshotList">
+                        <div style="color: #888; text-align: center; padding: 20px;">暂无快照</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="simulation.js"></script>
+</body>
+</html>
